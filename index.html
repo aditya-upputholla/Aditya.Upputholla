@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Name — Cybersecurity & Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0c;
+      --bg2: #111116;
+      --bg3: #18181f;
+      --border: rgba(255,255,255,0.07);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --accent: #7DF9C2;
+      --accent2: #5B8FFF;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ── Custom Cursor ── */
+    .cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      pointer-events: none; mix-blend-mode: difference;
+    }
+    .cursor-dot {
+      width: 8px; height: 8px; background: var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(125,249,194,0.5);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+      position: absolute; top: 0; left: 0;
+    }
+    body.hovered .cursor-ring {
+      width: 56px; height: 56px;
+      opacity: 0.6;
+    }
+
+    /* ── Noise Overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none; opacity: 0.4;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 4rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,12,0.85);
+      backdrop-filter: blur(16px);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.1rem;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); font-size: 0.72rem; letter-spacing: 0.12em;
+      text-transform: uppercase; text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-status {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em;
+    }
+    .status-dot {
+      width: 6px; height: 6px; background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(125,249,194,0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 5px rgba(125,249,194,0); }
+    }
+
+    /* ── Hero ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 0 4rem;
+      padding-top: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding-right: 4rem;
+      animation: fadeUp 0.9s ease both;
+    }
+    .hero-tag {
+      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.8rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .hero-tag::before {
+      content: ''; width: 32px; height: 1px; background: var(--accent);
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 1.4rem;
+    }
+    h1 em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+    .hero-desc {
+      font-size: 0.85rem; line-height: 1.8;
+      color: var(--muted); max-width: 420px;
+      margin-bottom: 2.8rem;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 0.75rem 2rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none; border-radius: 2px;
+      cursor: none; transition: all 0.25s;
+    }
+    .btn-primary {
+      background: var(--accent); color: var(--bg);
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: #a8fdd8; transform: translateY(-2px); }
+    .btn-ghost {
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .hero-right {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      animation: fadeUp 1.1s ease both;
+    }
+    .hero-visual {
+      width: 340px; height: 420px; position: relative;
+    }
+    .hero-img-frame {
+      width: 100%; height: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      position: relative; overflow: hidden;
+    }
+    .hero-img-frame::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, transparent 40%, rgba(125,249,194,0.06) 100%);
+    }
+    .hero-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.6rem; color: var(--muted); font-size: 0.72rem;
+    }
+    .hero-img-placeholder svg { opacity: 0.25; }
+    .hero-accent-line {
+      position: absolute; bottom: -20px; right: -20px;
+      width: 160px; height: 160px;
+      border: 1px solid rgba(125,249,194,0.15);
+      border-radius: 2px;
+    }
+    .hero-accent-dot {
+      position: absolute; top: -12px; left: -12px;
+      width: 24px; height: 24px;
+      background: var(--accent); border-radius: 50%;
+      opacity: 0.6;
+    }
+    .hero-scan {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to bottom, transparent 50%, rgba(125,249,194,0.02) 50%);
+      background-size: 100% 4px;
+    }
+
+    /* Scrolling tags under hero */
+    .hero-scroll-tags {
+      position: absolute; bottom: 2.5rem; left: 4rem;
+      display: flex; gap: 1rem;
+    }
+    .tag {
+      font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); border: 1px solid var(--border);
+      padding: 0.3rem 0.8rem; border-radius: 100px;
+    }
+
+    /* Grid line decoration */
+    .hero-grid-line {
+      position: absolute; right: 50%; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+
+    /* ── Sections shared ── */
+    section { padding: 7rem 4rem; position: relative; }
+    .section-label {
+      font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .section-label::before { content: '//'; opacity: 0.5; }
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      color: var(--white); margin-bottom: 1rem;
+      line-height: 1.1;
+    }
+    h2 em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic; color: var(--accent); font-weight: 400;
+    }
+
+    /* ── About ── */
+    #about {
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+      align-items: center;
+    }
+    .about-text p {
+      font-size: 0.85rem; line-height: 1.9; color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .about-text p strong { color: var(--text); font-weight: 400; }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    }
+    .stat-card {
+      border: 1px solid var(--border);
+      padding: 1.6rem;
+      background: var(--bg2);
+      position: relative; overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .stat-card:hover { border-color: rgba(125,249,194,0.3); transform: translateY(-3px); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%; background: var(--accent); opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .stat-card:hover::before { opacity: 1; }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 2.2rem; color: var(--white); letter-spacing: -0.04em;
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.3rem; }
+
+    /* ── Skills ── */
+    #skills {
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .skills-header { max-width: 560px; margin-bottom: 4rem; }
+    .skills-header p { font-size: 0.85rem; color: var(--muted); line-height: 1.8; margin-top: 1rem; }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    }
+    .skill-group {
+      border: 1px solid var(--border); padding: 2rem;
+      background: var(--bg); position: relative;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .skill-group:hover { border-color: rgba(125,249,194,0.25); transform: translateY(-4px); }
+    .skill-group-icon {
+      font-size: 1.4rem; margin-bottom: 1rem;
+      filter: grayscale(0.3);
+    }
+    .skill-group-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 0.9rem; color: var(--white);
+      letter-spacing: -0.01em; margin-bottom: 1.2rem;
+    }
+    .skill-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .skill-item {
+      display: flex; flex-direction: column; gap: 0.3rem;
+    }
+    .skill-name-row { display: flex; justify-content: space-between; align-items: center; }
+    .skill-name { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.05em; }
+    .skill-pct { font-size: 0.65rem; color: var(--accent); }
+    .skill-bar {
+      height: 2px; background: var(--border); border-radius: 1px; overflow: hidden;
+    }
+    .skill-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 1px;
+      animation: fillBar 1.2s ease both;
+      animation-play-state: paused;
+    }
+    .skill-fill.animate { animation-play-state: running; }
+    @keyframes fillBar {
+      from { width: 0 !important; }
+    }
+
+    /* ── Projects ── */
+    #projects { border-top: 1px solid var(--border); }
+    .projects-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 3.5rem;
+    }
+    .projects-header a { font-size: 0.72rem; color: var(--muted); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+    .projects-header a:hover { color: var(--accent); }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
+    }
+    .project-card {
+      border: 1px solid var(--border); background: var(--bg2);
+      overflow: hidden; position: relative;
+      transition: border-color 0.3s, transform 0.3s;
+      cursor: none;
+    }
+    .project-card:first-child { grid-row: span 2; }
+    .project-card:hover { border-color: rgba(125,249,194,0.3); transform: translateY(-4px); }
+    .project-img {
+      height: 200px; background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .project-card:first-child .project-img { height: 280px; }
+    .project-img-label {
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); opacity: 0.4;
+    }
+    .project-img-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--bg3) 0%, #1a1a28 100%);
+    }
+    .project-img-pattern {
+      position: absolute; inset: 0; opacity: 0.07;
+      background-image:
+        repeating-linear-gradient(0deg, var(--accent) 0, var(--accent) 1px, transparent 1px, transparent 40px),
+        repeating-linear-gradient(90deg, var(--accent) 0, var(--accent) 1px, transparent 1px, transparent 40px);
+    }
+    .project-body { padding: 1.8rem; }
+    .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .project-tag {
+      font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid rgba(125,249,194,0.2);
+      padding: 0.2rem 0.6rem; border-radius: 100px;
+    }
+    .project-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1.1rem; color: var(--white);
+      letter-spacing: -0.02em; margin-bottom: 0.6rem;
+    }
+    .project-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+    .project-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.68rem; color: var(--accent); text-decoration: none;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-top: 1.2rem;
+      transition: gap 0.2s;
+    }
+    .project-link:hover { gap: 0.7rem; }
+    .project-link::after { content: '→'; }
+
+    /* ── Contact ── */
+    #contact {
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+      text-align: center;
+    }
+    .contact-inner { max-width: 640px; margin: 0 auto; }
+    .contact-inner .section-label { justify-content: center; }
+    .contact-inner h2 { font-size: clamp(2.5rem, 5vw, 4rem); }
+    .contact-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.8; margin: 1.5rem 0 3rem; }
+    .contact-links {
+      display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .contact-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      border: 1px solid var(--border); padding: 0.8rem 1.6rem;
+      color: var(--muted); text-decoration: none; font-size: 0.72rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      transition: all 0.25s;
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 4rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer p { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      nav .nav-links { display: none; }
+      #hero { grid-template-columns: 1fr; padding: 2rem; padding-top: 6rem; }
+      .hero-right { display: none; }
+      .hero-grid-line { display: none; }
+      section { padding: 5rem 2rem; }
+      #about { grid-template-columns: 1fr; gap: 3rem; }
+      .skills-grid { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .project-card:first-child { grid-row: span 1; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor">
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+  </div>
+
+  <!-- Nav -->
+  <nav>
+    <a class="nav-logo" href="#">YOUR<span>.</span>NAME</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="status-dot"></div>
+      Available for work
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-grid-line"></div>
+    <div class="hero-left">
+      <div class="hero-tag">Cybersecurity · UX Design · Photography</div>
+      <h1>Securing<br>systems,<br><em>crafting</em><br>experiences.</h1>
+      <p class="hero-desc">
+        I'm a cybersecurity analyst who lives at the intersection of
+        digital defense and thoughtful design — building things that are
+        both resilient and beautiful.
+      </p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">View Work</a>
+        <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-visual">
+        <div class="hero-img-frame">
+          <div class="hero-scan"></div>
+          <div class="hero-img-placeholder">
+            <!-- Replace with: <img src="your-photo.jpg" style="width:100%;height:100%;object-fit:cover;"> -->
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+            <span>Add your photo</span>
+          </div>
+        </div>
+        <div class="hero-accent-line"></div>
+        <div class="hero-accent-dot"></div>
+      </div>
+    </div>
+    <div class="hero-scroll-tags">
+      <span class="tag">Penetration Testing</span>
+      <span class="tag">UI/UX Design</span>
+      <span class="tag">Photography</span>
+      <span class="tag">Threat Analysis</span>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="about-text reveal">
+      <div class="section-label">About Me</div>
+      <h2>The analyst<br>who <em>designs.</em></h2>
+      <p style="margin-top:1.5rem">
+        I'm a <strong>cybersecurity analyst</strong> with a deep passion for UI/UX design and photography.
+        During the day I hunt threats, analyze vulnerabilities, and harden systems.
+        Outside the terminal, I'm sketching interfaces and capturing light through a lens.
+      </p>
+      <p>
+        I believe <strong>security and design share the same philosophy</strong> — both demand
+        empathy for the end-user, meticulous attention to detail, and an adversarial
+        mindset that anticipates what could go wrong.
+      </p>
+      <p>
+        Currently open to roles that blend <strong>security engineering</strong> with
+        product-focused thinking.
+      </p>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-card">
+        <div class="stat-num">5<span>+</span></div>
+        <div class="stat-label">Years in Security</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">30<span>+</span></div>
+        <div class="stat-label">Projects Shipped</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">12<span>+</span></div>
+        <div class="stat-label">CVEs Reported</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Curiosity</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="skills-header reveal">
+      <div class="section-label">Expertise</div>
+      <h2>What I <em>do well.</em></h2>
+      <p>A blend of offensive security thinking, design systems, and visual storytelling.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <div class="skill-group-icon">🔐</div>
+        <div class="skill-group-title">Cybersecurity</div>
+        <div class="skill-list">
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Penetration Testing</span><span class="skill-pct">90%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Threat Intelligence</span><span class="skill-pct">85%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">SIEM / Log Analysis</span><span class="skill-pct">80%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Incident Response</span><span class="skill-pct">78%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-icon">🎨</div>
+        <div class="skill-group-title">UI/UX Design</div>
+        <div class="skill-list">
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Figma / Prototyping</span><span class="skill-pct">92%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Design Systems</span><span class="skill-pct">85%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">HTML / CSS / JS</span><span class="skill-pct">88%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">User Research</span><span class="skill-pct">75%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-icon">📷</div>
+        <div class="skill-group-title">Photography</div>
+        <div class="skill-list">
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Street / Documentary</span><span class="skill-pct">90%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Lightroom / Darkroom</span><span class="skill-pct">87%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:87%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Composition & Lighting</span><span class="skill-pct">85%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name-row"><span class="skill-name">Visual Storytelling</span><span class="skill-pct">82%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="projects-header reveal">
+      <div>
+        <div class="section-label">Selected Work</div>
+        <h2>Things I've <em>built.</em></h2>
+      </div>
+      <a href="#">All projects ↗</a>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-img">
+          <div class="project-img-bg"></div>
+          <div class="project-img-pattern"></div>
+          <span class="project-img-label">Project Preview</span>
+        </div>
+        <div class="project-body">
+          <div class="project-tags">
+            <span class="project-tag">Security</span>
+            <span class="project-tag">Dashboard</span>
+            <span class="project-tag">React</span>
+          </div>
+          <div class="project-title">ThreatBoard — SOC Dashboard</div>
+          <div class="project-desc">
+            A real-time security operations center dashboard built with React and D3.js.
+            Visualizes live threat feeds, alert triage queues, and incident timelines
+            with a focus on analyst UX to reduce cognitive load under pressure.
+          </div>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-img">
+          <div class="project-img-bg"></div>
+          <div class="project-img-pattern"></div>
+          <span class="project-img-label">Project Preview</span>
+        </div>
+        <div class="project-body">
+          <div class="project-tags">
+            <span class="project-tag">UI/UX</span>
+            <span class="project-tag">Figma</span>
+          </div>
+          <div class="project-title">SecureOnboard — Auth UX Redesign</div>
+          <div class="project-desc">
+            Redesigned an authentication flow to balance friction-based security with frictionless UX.
+          </div>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-img">
+          <div class="project-img-bg"></div>
+          <div class="project-img-pattern"></div>
+          <span class="project-img-label">Project Preview</span>
+        </div>
+        <div class="project-body">
+          <div class="project-tags">
+            <span class="project-tag">Photography</span>
+            <span class="project-tag">Portfolio</span>
+          </div>
+          <div class="project-title">Urban Frequencies — Photo Series</div>
+          <div class="project-desc">
+            A documentary photography series capturing city infrastructure and the
+            invisible networks that hold modern life together.
+          </div>
+          <a href="#" class="project-link">View Gallery</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="contact-inner reveal">
+      <div class="section-label">Get In Touch</div>
+      <h2>Let's <em>connect.</em></h2>
+      <p class="contact-sub">
+        Whether it's a security consultation, a design collaboration, or just
+        to geek out about cameras — my inbox is open.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:you@email.com" class="contact-link">✉ Email Me</a>
+        <a href="https://linkedin.com/in/yourhandle" target="_blank" class="contact-link">↗ LinkedIn</a>
+        <a href="https://github.com/yourhandle" target="_blank" class="contact-link">↗ GitHub</a>
+        <a href="https://twitter.com/yourhandle" target="_blank" class="contact-link">↗ Twitter / X</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Your Name. Built with intent.</p>
+    <p>Hyderabad, IN — Available Worldwide</p>
+  </footer>
+
+  <script>
+    // ── Cursor ──
+    const cursor = document.getElementById('cursor');
+    const dot  = cursor.querySelector('.cursor-dot');
+    const ring = cursor.querySelector('.cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left  = mx + 'px'; dot.style.top  = my + 'px';
+    });
+
+    (function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    })();
+
+    document.querySelectorAll('a, button, .project-card, .stat-card, .skill-group').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovered'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovered'));
+    });
+
+    // ── Scroll Reveal ──
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // Animate skill bars
+          e.target.querySelectorAll('.skill-fill').forEach(bar => bar.classList.add('animate'));
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ── Skill bar observer (for skill section specifically) ──
+    document.querySelectorAll('.skill-group').forEach(group => {
+      const groupObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.querySelectorAll('.skill-fill').forEach(bar => bar.classList.add('animate'));
+          }
+        });
+      }, { threshold: 0.3 });
+      groupObs.observe(group);
+    });
+  </script>
+</body>
+</html>
